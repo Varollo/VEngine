@@ -1,0 +1,42 @@
+## Build results
+[Dd]ebug/
+[Dd]ebugPublic/
+[Rr]elease/
+[Rr]eleases/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+bld/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.nupkg
+*.snupkg
+
+## MonoGame / MGCB build & content artifacts
+*.mgcontent
+*.xnb
+Content/bin/
+Content/obj/
+**/Content/bin/
+**/Content/obj/
+
+## .NET / NuGet
+project.lock.json
+project.assets.json
+*.csproj.user
+*.userosscache
+*.sln.docstates
+*.nuget.props
+*.nuget.targets
+
+## macOS / Linux / Windows system files
+.DS_Store
+.DS_Store?
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

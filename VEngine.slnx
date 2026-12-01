@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/VEngine.Tests/VEngine.Tests.csproj" />
+    <Project Path="Tests/VEngine.XNA.Tests/VEngine.XNA.Tests.csproj" />
+  </Folder>
+  <Project Path="VEngine.XNA/VEngine.XNA.csproj" />
+  <Project Path="VEngine/VEngine.csproj" />
+</Solution>
