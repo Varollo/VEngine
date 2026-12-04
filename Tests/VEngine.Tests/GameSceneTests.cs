@@ -13,7 +13,7 @@ namespace VEngine.Tests
             protected override void OnInitialize() => Initialized = true;
             protected override void OnLoad(IResourceManager resources) => Loaded = true;
             protected override void OnUnload(IResourceManager resources) => Unloaded = true;
-            protected override void OnUpdate(ITimeManager time) => Updated = true;
+            protected override void OnUpdate() => Updated = true;
             protected override void OnDraw(IDrawManager drawer) => Drawn = true;
         }
         private class TestGameScene2 : GameScene
@@ -21,7 +21,7 @@ namespace VEngine.Tests
             public GameScene Child { get; private set; }
 
             protected override void OnInitialize() => AddChild(Child = new GameScene());
-            protected override void OnUpdate(ITimeManager time) => RemoveChild(Child);
+            protected override void OnUpdate() => RemoveChild(Child);
         }
 
         [Fact]
@@ -30,7 +30,7 @@ namespace VEngine.Tests
             var parent = new GameScene();
             var child = new TestGameScene();
 
-            parent.Initialize();
+            parent.Initialize(new(null, null));
             Assert.False(child.Initialized);
 
             parent.AddChild(child);
@@ -43,8 +43,8 @@ namespace VEngine.Tests
             var parent = new GameScene();
             var child = new GameScene();
 
-            var gameManager = new GameManager();
-            gameManager.Initialize(parent, null);
+            var gameManager = new GameManager(null, null, null, null);
+            gameManager.Initialize(parent);
 
             Assert.False(child.InTree);
             parent.AddChild(child);
@@ -58,8 +58,8 @@ namespace VEngine.Tests
 
             Assert.False(root.InTree);
 
-            var gameManager = new GameManager();
-            gameManager.Initialize(root, null);
+            var gameManager = new GameManager(null, null, null, null);
+            gameManager.Initialize(root);
 
             Assert.True(root.InTree);
         }
@@ -70,11 +70,11 @@ namespace VEngine.Tests
             var parent = new GameScene();
             var child = new GameScene();
 
-            var gameManager = new GameManager();
-            gameManager.Initialize(parent, null);
+            var gameManager = new GameManager(null, null, null, null);
+            gameManager.Initialize(parent);
 
             parent.AddChild(child);
-            parent.Initialize();
+            parent.Initialize(new(null, null));
 
             Assert.True(child.InTree);
             parent.RemoveChild(child);
@@ -86,12 +86,12 @@ namespace VEngine.Tests
         {
             var scene = new TestGameScene2();
 
-            var gameManager = new GameManager();
-            gameManager.Initialize(scene, null);
+            var gameManager = new GameManager(null, null, null, null);
+            gameManager.Initialize(scene);
 
             Assert.True(scene.Child.InTree);
 
-            scene.UpdateScene(null);
+            scene.UpdateScene();
 
             Assert.False(scene.Child.InTree);
         }
@@ -106,8 +106,8 @@ namespace VEngine.Tests
             root.AddChild(parent);
             parent.AddChild(child);
 
-            var gameManager = new GameManager();
-            gameManager.Initialize(root, null);
+            var gameManager = new GameManager(null, null, null, null);
+            gameManager.Initialize(root);
 
             Assert.True(child.InTree);
             root.RemoveChild(parent);
@@ -133,7 +133,7 @@ namespace VEngine.Tests
             };
 
             Assert.False(scene.Updated);
-            scene.UpdateScene(null);
+            scene.UpdateScene();
             Assert.False(scene.Updated);
         }
 
@@ -158,7 +158,7 @@ namespace VEngine.Tests
             parent.AddChild(child);
 
             Assert.False(child.Initialized);
-            parent.Initialize();
+            parent.Initialize(null);
             Assert.True(child.Initialized);
 
             Assert.False(child.Loaded);
@@ -170,7 +170,7 @@ namespace VEngine.Tests
             Assert.True(child.Unloaded);
 
             Assert.False(child.Updated);
-            parent.UpdateScene(null);
+            parent.UpdateScene();
             Assert.True(child.Updated);
 
             Assert.False(child.Drawn);

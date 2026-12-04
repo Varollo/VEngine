@@ -1,30 +1,30 @@
-﻿namespace VEngine;
+﻿using VEngine.Input;
+
+namespace VEngine;
 
 /// <summary>
 /// Core of the engine.
 /// Must be instantiated by each game.
 /// Controls the flow of the application.
 /// </summary>
-public class GameManager
+public class GameManager(IResourceManager resources, IDrawManager drawer, ITimeManager time, IInputReader inputReader)
 {
 	private readonly GameScene _rootScene = new RootGameScene();
 
 	public bool Initialized { get; private set; } = false;
-	public IGameContext? Context { get; private set; }
+	public GameContext? Context { get; private set; }
 
 	/// <summary>
 	/// Called ONCE to initialize the game engine.
 	/// </summary>
 	/// <exception cref="InvalidOperationException" />
-	public void Initialize(GameScene entryScene, IGameContext context)
+	public void Initialize(GameScene entryScene)
 	{
 		if (Initialized)
 			throw new InvalidOperationException("Cannot initialize the GameManager twice.");
 
-		Context = context;
-		
 		_rootScene.AddChild(entryScene);
-		_rootScene.Initialize();
+		_rootScene.Initialize(new(time, new(inputReader)));
 
 		Initialized = true;
 	}
@@ -35,7 +35,7 @@ public class GameManager
 	public void Load()
 	{
 		ThrowIfNotInitialized();
-		_rootScene?.LoadScene(Context.ResourceManager);
+		_rootScene?.LoadScene(resources);
 	}
 
 	/// <summary>
@@ -44,7 +44,7 @@ public class GameManager
 	public void Unload()
 	{
 		ThrowIfNotInitialized();
-		_rootScene?.UnloadScene(Context.ResourceManager);
+		_rootScene?.UnloadScene(resources);
 	}
 
 	/// <summary>
@@ -53,7 +53,7 @@ public class GameManager
 	public void Update()
 	{
 		ThrowIfNotInitialized();
-		_rootScene?.UpdateScene(Context.TimeManager);
+		_rootScene?.UpdateScene();
 	}
 
 	/// <summary>
@@ -62,10 +62,10 @@ public class GameManager
 	public void Draw()
 	{
 		ThrowIfNotInitialized();
-		
-		Context.DrawManager.BeginDraw();
-		_rootScene.DrawScene(Context.DrawManager);
-		Context.DrawManager.EndDraw();
+
+		drawer.BeginDraw();
+		_rootScene.DrawScene(drawer);
+		drawer.EndDraw();
 	}
 
 	private void ThrowIfNotInitialized()

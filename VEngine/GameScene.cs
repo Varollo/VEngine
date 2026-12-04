@@ -13,6 +13,7 @@ public class GameScene
 	public bool IsVisible { get; set; } = true;
 	public bool IsActiveAndVisible => IsActive && IsVisible;
 	public bool InTree => IsRoot || (_parent != null && _parent.InTree);
+	protected GameContext Context { get; private set; }
 
 	public void AddChild(GameScene child)
 	{
@@ -23,7 +24,7 @@ public class GameScene
 		_children.Add(child);
 
 		if (!child._initialized && _initialized)
-			child.Initialize();
+			child.Initialize(Context);
 	}
 
 	public void RemoveChild(GameScene child)
@@ -35,11 +36,12 @@ public class GameScene
 		child._queuedForRemoval = false;
 	}
 
-	public void Initialize()
+	public void Initialize(GameContext context)
 	{
+		Context = context;
 		OnInitialize();
 		_initialized = true;
-		IterateChildren(child => child.Initialize());
+		IterateChildren(child => child.Initialize(context));
 	}
 
 	public void LoadScene(IResourceManager resources)
@@ -54,13 +56,13 @@ public class GameScene
 		IterateChildren(child => child.UnloadScene(resources));
 	}
 
-	public void UpdateScene(ITimeManager time)
+	public void UpdateScene()
 	{
 		if (!IsActive)
 			return;
 
-		OnUpdate(time);
-		IterateChildren(child => child.UpdateScene(time));
+		OnUpdate();
+		IterateChildren(child => child.UpdateScene());
 		CheckForRemoval();
 	}
 
@@ -91,6 +93,6 @@ public class GameScene
 	protected virtual void OnInitialize() { }
 	protected virtual void OnLoad(IResourceManager resources) { }
 	protected virtual void OnUnload(IResourceManager resources) { }
-	protected virtual void OnUpdate(ITimeManager time) { }
+	protected virtual void OnUpdate() { }
 	protected virtual void OnDraw(IDrawManager drawer) { }
 }
