@@ -1,0 +1,42 @@
+name: Run Tests
+
+on:
+  push:
+    branches: main
+    paths:
+      - 'VEngine/**'
+      - 'VEngine.XNA/**'
+      - 'Tests/**'
+      - 'VEngine.slnx'
+      - '.github/workflows/run-tests.yml'
+  pull_request:
+    branches: main
+    paths:
+      - 'VEngine/**'
+      - 'VEngine.XNA/**'
+      - 'Tests/**'
+      - 'VEngine.slnx'
+      - '.github/workflows/run-tests.yml'
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0'
+
+      - name: Restore dependencies
+        run: dotnet restore ./VEngine.slnx
+
+      - name: Run VEngine.Tests
+        run: dotnet test ./Tests/VEngine.Tests/VEngine.Tests.csproj --configuration Release --no-restore --verbosity normal
+
+      - name: Run VEngine.XNA.Tests
+        run: dotnet test ./Tests/VEngine.XNA.Tests/VEngine.XNA.Tests.csproj --configuration Release --no-restore --verbosity normal
