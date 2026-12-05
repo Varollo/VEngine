@@ -30,7 +30,7 @@ namespace VEngine.Tests
             var parent = new GameScene();
             var child = new TestGameScene();
 
-            parent.Initialize(new(null, null));
+            parent.Initialize(new(null, null, null));
             Assert.False(child.Initialized);
 
             parent.AddChild(child);
@@ -74,7 +74,7 @@ namespace VEngine.Tests
             gameManager.Initialize(parent);
 
             parent.AddChild(child);
-            parent.Initialize(new(null, null));
+            parent.Initialize(new(null, null, null));
 
             Assert.True(child.InTree);
             parent.RemoveChild(child);

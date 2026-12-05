@@ -1,4 +1,5 @@
-﻿using VEngine.Input;
+﻿using VEngine.Audio;
+using VEngine.Input;
 
 namespace VEngine;
 
@@ -7,7 +8,11 @@ namespace VEngine;
 /// Must be instantiated by each game.
 /// Controls the flow of the application.
 /// </summary>
-public class GameManager(IResourceManager resources, IDrawManager drawer, ITimeManager time, IInputReader inputReader)
+public class GameManager(
+	IResourceManager resources,
+	IDrawManager drawer,
+	ITimeManager time,
+	IInputReader inputReader)
 {
 	private readonly GameScene _rootScene = new RootGameScene();
 
@@ -18,13 +23,16 @@ public class GameManager(IResourceManager resources, IDrawManager drawer, ITimeM
 	/// Called ONCE to initialize the game engine.
 	/// </summary>
 	/// <exception cref="InvalidOperationException" />
-	public void Initialize(GameScene entryScene)
+	public void Initialize(GameScene entryScene, IEnumerable<IInputAction> inputActions = null, IEnumerable<IAudioTrack> audioTracks = null)
 	{
 		if (Initialized)
 			throw new InvalidOperationException("Cannot initialize the GameManager twice.");
 
 		_rootScene.AddChild(entryScene);
-		_rootScene.Initialize(new(time, new(inputReader)));
+		_rootScene.Initialize(new(
+			Time: time,
+			Input: new(inputReader, inputActions),
+			Audio: new(audioTracks)));
 
 		Initialized = true;
 	}
@@ -32,6 +40,7 @@ public class GameManager(IResourceManager resources, IDrawManager drawer, ITimeM
 	/// <summary>
 	/// Used to load resources, such as Textures.
 	/// </summary>
+	/// <exception cref="InvalidOperationException" />
 	public void Load()
 	{
 		ThrowIfNotInitialized();
@@ -41,6 +50,7 @@ public class GameManager(IResourceManager resources, IDrawManager drawer, ITimeM
 	/// <summary>
 	/// Used to unload resources, such as Textures.
 	/// </summary>
+	/// <exception cref="InvalidOperationException" />
 	public void Unload()
 	{
 		ThrowIfNotInitialized();
@@ -50,6 +60,7 @@ public class GameManager(IResourceManager resources, IDrawManager drawer, ITimeM
 	/// <summary>
 	/// Updates the game logic.
 	/// </summary>
+	/// <exception cref="InvalidOperationException" />
 	public void Update()
 	{
 		ThrowIfNotInitialized();
@@ -59,6 +70,7 @@ public class GameManager(IResourceManager resources, IDrawManager drawer, ITimeM
 	/// <summary>
 	/// Draws game visuals.
 	/// </summary>
+	/// <exception cref="InvalidOperationException" />
 	public void Draw()
 	{
 		ThrowIfNotInitialized();
